@@ -1,12 +1,13 @@
-# dsh-notify-bell — Brand Spec（封面视觉系统）
+# DSH Notify — 브랜드 시각 규칙
 
-一句话总结：沿用插件自带的 DSH Web 深色主题（#131722 深蓝底 + #4d6bfe 品牌蓝 + 细边框卡片 + Phosphor 铃铛），把 README 顶部横幅做成一张"既是产品横幅、又是 GitHub 分享卡片"的深色科技封面。
+한 문장 요약: 플러그인 자체의 DSH Web 어두운 테마(#131722 배경 + #4d6bfe 브랜드 파랑 + 얇은 테두리 카드 + Phosphor 벨)를 이어,
+README 상단 배너를 "제품 배너이면서 GitHub 공유 카드"인 어두운 기술풍 표지로 만듭니다.
 
-来源：`sound-showcase/styles.css` 的 dark theme tokens + 仓库 README / NOTICE（Phosphor Icons、react-sounds 素材署名）。
+근거: `sound-showcase/styles.css`의 어두운 테마 토큰과 저장소의 README / NOTICE.
 
-## 六个 OKLch tokens
+## 여섯 가지 OKLch 토큰
 
-| Token | Hex | OKLch |
+| 토큰 | Hex | OKLch |
 |---|---|---|
 | `--bg` | `#131722` | `oklch(0.2060 0.0247 293.0)` |
 | `--surface` | `#1b1f2a` | `oklch(0.2404 0.0237 293.1)` |
@@ -15,17 +16,22 @@
 | `--border` | `#323a4e` | `oklch(0.3498 0.0395 292.8)` |
 | `--accent` | `#4d6bfe` | `oklch(0.5915 0.2382 293.2)` |
 
-辅助色：accent-light `#86a0ff` `oklch(0.7263 0.1531 293.4)`；次文本 `#a4acbd` `oklch(0.7435 0.0279 292.4)`；亮文本 `#c9cfdc` `oklch(0.8538 0.0206 292.5)`；状态色 success `#6fd39a`、danger `#ff7a7a`、amber `#ffd166`、orange `#ff9e64`、sky `#7cc7ff`。
+보조색: 밝은 강조 `#86a0ff` `oklch(0.7263 0.1531 293.4)`; 보조 텍스트 `#a4acbd` `oklch(0.7435 0.0279 292.4)`; 밝은 텍스트 `#c9cfdc` `oklch(0.8538 0.0206 292.5)`; 상태색 성공 `#6fd39a`, 위험 `#ff7a7a`, 앰버 `#ffd166`, 주황 `#ff9e64`, 하늘 `#7cc7ff`.
+## 글꼴
 
-## 字体栈
+- 본문 / UI: `"Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif`
+- 표시용(패키지 이름 / 기술 식별자): `ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace`
 
-- Body / UI：`"Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif`
-- Display（包名 / 技术标识）：`ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace`
+## 시각 규칙
 
-## 观察到的视觉规则
+1. 어두운 배경 + 얇은 테두리(1px `#323a4e`) + 큰 모서리(12–16px) 카드, 아주 옅은 그림자.
+2. 브랜드 파랑은 상호 작용·선택 상태와 브랜드 강조에만 쓰고 배경 전체를 채우지 않습니다.
+3. 다섯 의미 이벤트는 각각 낮은 채도의 상태색을 가지고, 나머지 텍스트는 중성 회색 단계(fg → muted)를 씁니다.
+4. 패키지 이름·버전·경로는 고정폭 글꼴, 본문은 Segoe UI를 씁니다. 한국어 문서에서는 한국어를 기본으로 합니다.
+5. 아이콘은 모두 Phosphor 윤곽선 방식(저장소의 bell / bell-slash)을 따릅니다.
 
-1. 深色底 + hairline 细边框（1px `#323a4e`）+ 大圆角（12–16px）卡片，阴影很轻。
-2. 品牌蓝只用于交互/选中状态与品牌强调，不铺满背景。
-3. 五种语义事件各有一个低饱和状态色，其余文本走中性灰阶（fg → muted 三级）。
-4. 包名、版本、路径一律等宽字体；正文 Segoe UI；中英文并列时英文主、中文辅。
-5. 图标一律 Phosphor 轮廓风（沿用仓库现有 bell / bell-slash 体系）。
+## 문서용 표지
+
+- `readme-cover.ko.svg`: 한국어 README용 기본 표지입니다. README.md가 참조합니다.
+- `readme-cover.svg` / `readme-cover.zh.svg`와 각 PNG는 이전 언어용 원본으로 남겨 둡니다(삭제·재인코딩하지 않음).
+- 실제 한국어 설정 화면을 새로 캡처하기 전에는 설정 메뉴 스크린샷을 README에 넣지 않습니다.

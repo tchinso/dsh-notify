@@ -1,44 +1,35 @@
-# README 自动封面 — 使用说明（cover-snippet.md）
+# README 표지 사용 안내 (cover-snippet.md)
 
-本目录包含 dsh-notify-bell 的 README 封面：深色科技风横幅，既是 README 顶部主视觉，也是 GitHub 分享链接的社交卡片（og:image）。
+이 폴더에는 저장소의 README 표지와 관련 기록이 있습니다.
 
-## 文件清单
+## 파일
 
-| 文件 | 用途 |
+| 파일 | 용도 |
 | --- | --- |
-| `readme-cover.svg` | 英文封面（纯静态，直接编辑此文件修改封面） |
-| `readme-cover.zh.svg` | 中文封面（纯静态，直接编辑此文件修改封面） |
-| `readme-cover.png` | 英文位图封面（2560×1280，2x），README.md 首图 / 社交卡片 |
-| `readme-cover.zh.png` | 中文位图封面（2560×1280，2x），README.zh.md 首图 |
-| `cover-snippet.md` | 本文件 |
+| `readme-cover.ko.svg` | 한국어 기본 표지(순수 정적 SVG). README.md가 참조하는 표지 |
+| `readme-cover.svg` / `readme-cover.png` | 이전 영어 표지 원본(삭제·재인코딩하지 않음) |
+| `readme-cover.zh.svg` / `readme-cover.zh.png` | 이전 중국어 표지 원본(삭제·재인코딩하지 않음) |
+| `brand-spec.md` | 브랜드 시각 규칙 |
+| `cover-snippet.md` | 이 파일 |
 
-## 1. 插入 README
+## README에 넣기
 
-在 `README.md` 顶部（语言链接与 badges 之后）加入：
-
-```html
-<p align="center">
-  <img src="https://raw.githubusercontent.com/ZYar-er/dsh-notify-bell/main/dsh-notify-bell-cover/readme-cover.png" alt="dsh-notify-bell — semantic sounds for DSH" width="100%" />
-</p>
-```
-
-在 `README.zh.md` 顶部加入中文版：
+README.md의 제목 아래에 한국어 표지를 상대 경로로 넣습니다.
 
 ```html
 <p align="center">
-  <img src="https://raw.githubusercontent.com/ZYar-er/dsh-notify-bell/main/dsh-notify-bell-cover/readme-cover.zh.png" alt="dsh-notify-bell — DSH 语义通知插件" width="100%" />
+  <img src="./dsh-notify-bell-cover/readme-cover.ko.svg" alt="DSH Notify — 에이전트가 당신을 필요로 하는 순간을 위한 의미 있는 소리" width="100%" />
 </p>
 ```
 
-> GitHub 会抓取 README 中的第一张图片作为分享卡片（og:image），PNG 兼容性最好。
-> 更稳妥的做法：在仓库 **Settings → General → Social preview** 上传 `readme-cover.png`，分享卡片将固定使用这张图。
+한국어 README에서는 이전 언어용 PNG나 설정 메뉴 스크린샷을 참조하지 않습니다.
+실제 한국어 설정 화면을 새로 캡처하기 전에는 설정 메뉴 이미지를 넣지 않습니다.
 
-## 2. 修改封面
+## 표지 수정
 
-两个 SVG 均为纯静态文件，直接编辑其中的文字或图形即可，无需构建、渲染或安装依赖。中英文封面各自维护各自的文案。
+`readme-cover.ko.svg`는 순수 정적 파일입니다. 텍스트와 도형을 직접 고치면 되며 별도 빌드나 의존성이 필요 없습니다.
 
-## 3. PNG 导出
+## PNG가 필요할 때
 
-修改 SVG 后，用任意 SVG 渲染器按 2x（2560×1280）重新导出两个 PNG
-（如 resvg、Inkscape 或设计工具），分别覆盖 `readme-cover.png` 与
-`readme-cover.zh.png`，两份 README 首图与分享卡片即同步更新。
+공유 카드처럼 PNG가 꼭 필요한 경우에만 SVG를 2x(2560×1280)로 내보내
+`readme-cover.ko.png`에 새로 저장하세요. 기존 영어·중국어 PNG 파일은 덮어쓰지 않습니다.

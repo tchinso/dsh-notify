@@ -1,67 +1,61 @@
-/* DSH Notify Bell — sound showcase behavior.
- * - Play/pause per sound card with progress + per-card volume.
- * - Demo buttons play the same local WAV files the plugin ships.
- * - Theme toggle: system (default) / light / dark, persisted in localStorage.
- * No autoplay, no CDN, no browser Notification. */
+/* DSH Notify — 음원 미리 듣기 페이지 동작.
+ * - 소리 카드마다 재생/일시정지, 진행 표시, 개별 볼륨을 제공합니다.
+ * - 시연 버튼은 플러그인이 포함한 것과 같은 로컬 WAV 파일을 재생합니다.
+ * - 테마 전환: 시스템(기본) / 라이트 / 다크. 선택은 localStorage에 저장합니다.
+ * 자동 재생, CDN, 브라우저 Notification API는 사용하지 않습니다. */
 
 (function () {
 	"use strict";
 
-	/* ---------- Localization ---------- */
-	var ZH = (document.documentElement.lang || "").toLowerCase().indexOf("zh") === 0;
-
-	var I18N = ZH ? {
-		themeLabel: { system: "主题：系统", light: "主题：浅色", dark: "主题：深色" },
-		play: "播放",
-		pause: "暂停",
+	/* ---------- 문구 ---------- */
+	var I18N = {
+		themeLabel: { system: "테마: 시스템", light: "테마: 라이트", dark: "테마: 다크" },
+		play: "재생",
+		pause: "일시정지",
+		loadError: "소리를 불러오지 못했습니다.",
 		status: {
-			done: "任务已完成",
-			permission: "需要审批",
-			question: "等待提问回答",
-			block: "目标受阻",
-			error: "Agent 出错"
+			done: "작업 완료",
+			permission: "승인 필요",
+			question: "질문에 답해 주세요",
+			block: "목표 차단됨",
+			error: "에이전트 오류"
 		},
 		event: {
-			done: "完成",
-			permission: "审批",
-			question: "提问",
-			block: "受阻",
-			error: "错误"
-		}
-	} : {
-		themeLabel: { system: "Theme: system", light: "Theme: light", dark: "Theme: dark" },
-		play: "Play",
-		pause: "Pause",
-		status: {
-			done: "Task completed",
-			permission: "Approval required",
-			question: "Question waiting",
-			block: "Goal blocked",
-			error: "Agent error"
-		},
-		event: {
-			done: "Complete",
-			permission: "Approval",
-			question: "Question",
-			block: "Block",
-			error: "Error"
+			done: "완료",
+			permission: "승인",
+			question: "질문",
+			block: "차단",
+			error: "오류"
 		}
 	};
 
-	/** Status text shown next to the demo buttons for each sound. */
+	/** 시연 버튼 옆에 표시할 상태 문구. */
 	var DEMO_STATUS = I18N.status;
 
-	/** Human event name for aria-labels. */
+	/** 접근성 라벨에 사용할 이벤트 이름. */
 	var EVENT_NAMES = I18N.event;
 
-	/* ---------- Theme ---------- */
-	var THEME_KEY = "dsh-notify-bell-theme";
+	/** 소리 하나의 실제 길이를 사람이 읽기 좋은 형태로 보여 줍니다. */
+	function formatTime(seconds) {
+		return Number.isFinite(seconds) && seconds > 0 ? seconds.toFixed(1) + "초" : "";
+	}
+
+	function formatClock(elapsed, duration) {
+		var total = formatTime(duration);
+		if (!total) return "";
+		return elapsed.toFixed(1) + " / " + total;
+	}
+
+	/* ---------- 테마 ---------- */
+	var THEME_KEY = "dsh-notify-theme";
 	var THEMES = ["system", "light", "dark"];
 
 	function applyTheme(theme) {
 		document.documentElement.setAttribute("data-theme", theme);
 		var label = document.querySelector(".theme-label");
 		if (label) label.textContent = I18N.themeLabel[theme] || theme;
+		var toggle = document.getElementById("theme-toggle");
+		if (toggle) toggle.setAttribute("aria-label", "색 테마 바꾸기: 시스템, 라이트, 다크 — 현재 " + (I18N.themeLabel[theme] || theme));
 	}
 
 	function currentTheme() {
@@ -69,7 +63,7 @@
 		try {
 			saved = localStorage.getItem(THEME_KEY);
 		} catch (e) {
-			/* localStorage unavailable: stay with system default */
+			/* localStorage를 쓸 수 없으면 시스템 기본값을 유지합니다. */
 		}
 		return THEMES.indexOf(saved) !== -1 ? saved : "system";
 	}
@@ -82,13 +76,13 @@
 			try {
 				localStorage.setItem(THEME_KEY, next);
 			} catch (e) {
-				/* ignore storage failures */
+				/* 저장에 실패해도 테마 전환은 계속합니다. */
 			}
 			applyTheme(next);
 		});
 	}
 
-	/* ---------- Audio per sound ---------- */
+	/* ---------- 소리별 오디오 ---------- */
 	var audios = {};
 	var playing = {};
 
@@ -99,29 +93,36 @@
 			if (el) {
 				el.addEventListener("ended", function () { setPlayState(sound, false); });
 				el.addEventListener("pause", function () { setPlayState(sound, false); });
+				el.addEventListener("error", function () {
+					var status = document.getElementById("demo-status");
+					if (status) status.textContent = I18N.loadError;
+					setPlayState(sound, false);
+				});
 			}
 		}
 		return audios[sound];
 	}
 
+	function playLabel(sound, isPlaying) {
+		return (isPlaying ? I18N.pause : I18N.play) + " — " + EVENT_NAMES[sound] + " 소리";
+	}
+
 	function setPlayState(sound, isPlaying) {
 		playing[sound] = isPlaying;
-		// RAF loop 与播放状态绑定：播放 → 启动，暂停/结束 → 停止。
+		// 렌더 루프와 재생 상태를 묶습니다. 재생 → 시작, 일시정지/종료 → 중지.
 		if (isPlaying) startProgressLoop(sound);
 		else stopProgressLoop(sound);
 		var btn = document.querySelector('.play-btn[data-play="' + sound + '"]');
 		if (!btn) return;
 		btn.classList.toggle("playing", isPlaying);
 		btn.querySelector(".play-text").textContent = isPlaying ? I18N.pause : I18N.play;
-		btn.setAttribute("aria-label", ZH
-			? (isPlaying ? I18N.pause : I18N.play) + EVENT_NAMES[sound] + "声音"
-			: (isPlaying ? I18N.pause + " " : I18N.play + " ") + EVENT_NAMES[sound] + " sound");
+		btn.setAttribute("aria-label", playLabel(sound, isPlaying));
 	}
 
 	function playSound(sound) {
 		var el = audioFor(sound);
 		if (!el) return;
-		// One sound at a time: pause whatever is playing before starting.
+		// 한 번에 한 소리만 재생합니다. 다른 소리가 울리고 있으면 먼저 멈춥니다.
 		Object.keys(playing).forEach(function (key) {
 			if (playing[key] && key !== sound) {
 				var other = audioFor(key);
@@ -131,7 +132,7 @@
 		if (el.paused) {
 			el.currentTime = 0;
 			el.play().catch(function () {
-				/* autoplay-blocked or decode failure: reset state */
+				/* 자동 재생 차단 또는 디코딩 실패: 상태를 되돌립니다. */
 				setPlayState(sound, false);
 			});
 			setPlayState(sound, true);
@@ -142,30 +143,28 @@
 		}
 	}
 
-	/* ---------- Play buttons ---------- */
+	/* ---------- 재생 버튼 ---------- */
 	document.querySelectorAll(".play-btn").forEach(function (btn) {
 		btn.addEventListener("click", function () {
 			playSound(btn.getAttribute("data-play"));
 		});
 	});
 
-	/* ---------- Progress (RAF-driven, smooth) ----------
-	 * 视觉进度由 requestAnimationFrame 每帧驱动（transform: scaleX），
-	 * 不依赖 timeupdate 的节流节奏；时间文字与 aria-valuenow 仍由
-	 * timeupdate 更新（低频，避免每帧改 DOM 文本）。短音频（约
-	 * 0.55–0.89s）下进度条因此连续平滑。
-	 */
-	var rafIds = {};   // sound -> requestAnimationFrame id（每 audio 至多一个 loop）
-	var fillEls = {};  // sound -> .progress-fill element
+	/* ---------- 진행 표시 (requestAnimationFrame 기반)
+	 * 시각적 진행 바는 매 프레임 transform(scaleX)로 부드럽게 갱신합니다.
+	 * 시간 문구와 aria-valuenow는 timeupdate에서 더 낮은 빈도로 갱신합니다.
+	 * 실제 길이를 알기 전에는 시간 문구를 비워 둡니다. */
+	var rafIds = {};   // sound -> requestAnimationFrame id (오디오마다 하나만)
+	var fillEls = {};  // sound -> .progress-fill 요소
 
 	function startProgressLoop(sound) {
-		if (rafIds[sound] != null) return; // 不创建重复 loop
+		if (rafIds[sound] != null) return; // 중복 루프를 만들지 않습니다.
 		var el = audioFor(sound);
 		var fill = fillEls[sound];
 		if (!el || !fill) return;
 		var tick = function () {
-			var d = el.duration || 0;
-			if (d > 0) {
+			var d = el.duration;
+			if (Number.isFinite(d) && d > 0) {
 				var pct = el.currentTime / d;
 				if (pct > 1) pct = 1;
 				fill.style.transform = "scaleX(" + pct + ")";
@@ -187,25 +186,26 @@
 		fillEls[sound] = document.querySelector('.card[data-card="' + sound + '"] .progress-fill');
 		var time = document.querySelector('.card[data-card="' + sound + '"] .card-time');
 		var progress = document.querySelector('.card[data-card="' + sound + '"] .progress');
-		// 时间文字与 aria-valuenow：低频更新即可，视觉进度由 RAF 负责。
+		// 시간 문구와 aria-valuenow는 낮은 빈도로 갱신하고, 시각적 진행 바는 렌더 루프가 맡습니다.
 		el.addEventListener("timeupdate", function () {
-			var d = el.duration || 0;
-			var pct = d > 0 ? (el.currentTime / d) * 100 : 0;
+			var d = el.duration;
+			if (!Number.isFinite(d) || d <= 0) return;
+			var pct = (el.currentTime / d) * 100;
 			if (progress) progress.setAttribute("aria-valuenow", String(Math.round(pct)));
-			if (time) time.textContent = el.currentTime.toFixed(1) + " / " + d.toFixed(1) + "s";
+			if (time) time.textContent = formatClock(el.currentTime, d);
 		});
 		el.addEventListener("loadedmetadata", function () {
-			var d = el.duration || 0;
-			if (time) time.textContent = "0.0 / " + d.toFixed(1) + "s";
+			var d = el.duration;
+			if (time) time.textContent = formatClock(0, d);
 		});
-		// ended：稳定停在 100%（RAF 已随 setPlayState(false) 停止）。
+		// ended: 진행 바를 100%에 둡니다(렌더 루프는 setPlayState(false)와 함께 멈춤).
 		el.addEventListener("ended", function () {
 			var fill = fillEls[sound];
 			if (fill) fill.style.transform = "scaleX(1)";
 		});
 	});
 
-	// 页面隐藏时停止所有 RAF；恢复可见时对仍在播放的音频重启。
+	// 페이지가 보이지 않으면 모든 렌더 루프를 멈추고, 다시 보이면 재생 중인 소리의 루프를 재개합니다.
 	document.addEventListener("visibilitychange", function () {
 		var active = Object.keys(playing).filter(function (s) { return playing[s]; });
 		if (document.hidden) {
@@ -215,7 +215,7 @@
 		}
 	});
 
-	/* ---------- Per-card volume ---------- */
+	/* ---------- 소리별 볼륨 ---------- */
 	document.querySelectorAll(".volume").forEach(function (input) {
 		input.addEventListener("input", function () {
 			var el = audioFor(input.id.replace("vol-", ""));
@@ -223,7 +223,7 @@
 		});
 	});
 
-	/* ---------- Demo buttons ---------- */
+	/* ---------- 시연 버튼 ---------- */
 	var statusEl = document.getElementById("demo-status");
 	document.querySelectorAll(".demo-btn").forEach(function (btn) {
 		btn.addEventListener("click", function () {

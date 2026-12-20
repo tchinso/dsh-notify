@@ -1,13 +1,18 @@
 /**
- * dsh-notify-bell — WAV sound pack 入口（v7）。
+ * dsh-notify — WAV 백엔드 진입점.
  *
- * 薄封装：把平台感知的音频后端（audio.js）以 v6 兼容的
- * `createWavBackend` 名字暴露给插件组装层。事件层不感知平台。
+ * 플랫폼을 아는 오디오 백엔드(audio.js)를 예전 이름 createWavBackend로도
+ * 노출합니다. 이벤트 계층은 플랫폼을 몰라도 됩니다.
  *
- * 平台支持：
- *   - WSL / Windows → powershell.exe + System.Media.SoundPlayer
- *   - Linux → paplay / pw-play / aplay / ffplay（探测优先级）
- *   - 其他 → 直接 fallback BEL
- * 所有播放失败路径自动 fallback 到 BEL（bell.js），不抛异常。
+ * Windows/WSL → powershell.exe + System.Media.SoundPlayer
+ * Linux → paplay / pw-play / aplay / ffplay (탐색 우선순위)
+ * 그 외 → BEL 대체
  */
-export { createAudioBackend as createWavBackend, SOUND_FILES, detectPlatform, detectWindowsPlayer, detectLinuxPlayer, detectPlayerFor } from './audio.js';
+export {
+	createAudioBackend as createWavBackend,
+	SOUND_FILES,
+	detectPlatform,
+	detectWindowsPlayer,
+	detectLinuxPlayer,
+	detectPlayerFor
+} from './audio.js';

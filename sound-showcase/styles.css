@@ -397,8 +397,8 @@ main {
 	transform-origin: left center;
 	background: var(--accent);
 	border-radius: 3px;
-	/* RAF 每帧驱动 transform（合成层，避免 layout/reflow）；
-	   不用 transition，避免引入视觉延迟。 */
+	/* RAF가 매 프레임 transform을 갱신합니다(합성 레이어, layout/reflow 방지).
+	   transition을 쓰지 않아 시각적 지연을 피합니다. */
 }
 
 .card-time {
@@ -453,7 +453,7 @@ main {
 	font-size: 13.5px;
 }
 
-/* 5 个语义条目：桌面 3+2、平板 2+2+1、移动单列；code 列竖排对齐。 */
+/* 의미 항목 5개: 데스크톱 3+2, 태블릿 2+2+1, 모바일 단일 열. code 열은 세로 정렬. */
 .notes-list li {
 	display: flex;
 	align-items: baseline;

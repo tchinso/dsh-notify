@@ -1,12 +1,13 @@
-# Deploy the dsh-notify-bell sound showcase to GitHub Pages.
+# dsh-notify 음원 미리 듣기 페이지를 GitHub Pages에 배포하는 워크플로입니다.
 #
-# The whole repository root is uploaded so the site keeps the
-# /sound-showcase/ sub-path (README links rely on it):
-#   https://zyar-er.github.io/dsh-notify-bell/sound-showcase/
+# 저장소 루트 전체를 올려 /sound-showcase/ 하위 경로를 유지합니다.
+# README의 상대 경로 링크가 이 구조를 기대합니다.
 #
-# Manual setup (one time, on GitHub):
+# 수동 준비(저장소 관리자 1회):
 #   Settings → Pages → Build and deployment → Source: "GitHub Actions"
-# (with this workflow in place, any push to `main` redeploys automatically)
+# (이 워크플로가 있으면 main에 푸시할 때마다 자동으로 다시 배포됩니다.)
+#
+# 참고: Pages 배포가 실제로 활성화되어 있는지는 여기서 확인하지 않습니다.
 
 name: Deploy static content to Pages
 
@@ -38,8 +39,8 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          # Upload the repository root: the site is sound-showcase/ under it,
-          # so the published URL keeps the /sound-showcase/ path.
+          # 저장소 루트 전체를 올립니다. 사이트는 그 아래 sound-showcase/에 있고,
+          # 배포되면 /sound-showcase/ 경로가 그대로 유지됩니다.
           path: "."
       - name: Deploy to GitHub Pages
         id: deployment

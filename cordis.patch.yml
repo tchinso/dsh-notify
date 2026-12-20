@@ -1,7 +1,7 @@
-# dsh-notify-bell bundle layer（官方 bundle patch，见 DSH 文档 develop/basic/publish）
-# version: 0.12.0（静态注释，bump 版本时与 package.json 同步更新）
-# 由 dsh plugin add 安装时应用：向 profile 组合插入本插件行。
-# name 必须是 npm 包名（Node 解析），不能携带 @version。
+# dsh-notify 번들 계층 (공식 bundle patch 형식, DSH 문서 develop/basic/publish 참고)
+# version: 0.12.0 (정적 주석. 버전을 올릴 때 package.json과 함께 맞춥니다.)
+# dsh plugin add 설치 시 적용되어 profile 조합에 이 플러그인 행을 삽입합니다.
+# name은 설치 패키지의 package.json name과 같아야 하며 버전을 붙이지 않습니다.
 - insert:
     - id: notify-bell
-      name: 'dsh-notify-bell'
+      name: 'dsh-notify'

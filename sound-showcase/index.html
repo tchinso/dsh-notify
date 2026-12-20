@@ -1,17 +1,17 @@
 <!doctype html>
-<html lang="en" data-theme="system">
+<html lang="ko" data-theme="system">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="DSH Notify Bell v0.12.0 — semantic notification sounds for DeepSeek Harness. Preview the five notification sounds: done, permission, question, block, error.">
-<meta property="og:title" content="DSH Notify Bell v0.12.0 — Semantic notification sounds">
-<meta property="og:description" content="Community plugin for DeepSeek Harness. Preview the five notification sounds: done, permission, question, block, error.">
+<meta name="description" content="DSH Notify — DeepSeek Harness용 의미 알림 소리. 완료, 승인, 질문, 차단, 오류 다섯 가지 소리를 들어 보세요.">
+<meta property="og:title" content="DSH Notify — DeepSeek Harness 의미 알림 소리">
+<meta property="og:description" content="DeepSeek Harness 커뮤니티 플러그인. 완료, 승인, 질문, 차단, 오류 다섯 가지 알림 소리를 들어 보세요.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://zyar-er.github.io/dsh-notify-bell/sound-showcase/">
+<meta property="og:url" content="./index.html">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="DSH Notify Bell v0.12.0 — Semantic notification sounds">
-<meta name="twitter:description" content="Community plugin for DeepSeek Harness. Preview the five notification sounds: done, permission, question, block, error.">
-<title>DSH Notify Bell v0.12.0 — Semantic notification sounds</title>
+<meta name="twitter:title" content="DSH Notify — DeepSeek Harness 의미 알림 소리">
+<meta name="twitter:description" content="DeepSeek Harness 커뮤니티 플러그인. 완료, 승인, 질문, 차단, 오류 다섯 가지 알림 소리를 들어 보세요.">
+<title>DSH Notify — DeepSeek Harness 의미 알림 소리</title>
 <link rel="stylesheet" href="styles.css">
 <link rel="icon" type="image/png" href="./assets/favicon.png">
 </head>
@@ -20,19 +20,18 @@
 <!-- ============ Header ============ -->
 <header class="site-header">
 	<div class="brand">
-		<img class="brand-logo" src="./assets/bell.png" alt="DSH Notify Bell" width="72" height="72">
+		<img class="brand-logo" src="./assets/bell.png" alt="DSH Notify 로고" width="72" height="72">
 		<div>
-			<h1>DSH Notify Bell</h1>
-			<p class="subtitle">Semantic notification sounds for DeepSeek Harness</p>
-			<p class="badge">Developer Preview · v0.12.0</p>
+			<h1>DSH Notify</h1>
+			<p class="subtitle">DeepSeek Harness를 위한 의미 있는 알림 소리</p>
+			<p class="badge">개발자 프리뷰 · v0.12.0</p>
 		</div>
 	</div>
-	<nav class="header-links" aria-label="Project links">
-		<a class="link-btn" href="https://github.com/zyar-er/dsh-notify-bell" target="_blank" rel="noopener">GitHub</a>
-		<a class="link-btn" href="https://github.com/zyar-er/dsh-notify-bell#readme" target="_blank" rel="noopener">Installation / README</a>
-		<a class="link-btn" href="./index.zh.html" lang="zh-CN" aria-label="Switch to Chinese">中文</a>
-		<button type="button" class="link-btn" id="theme-toggle" aria-label="Switch color theme: system, light or dark">
-			<span class="theme-label" aria-hidden="true">Theme: system</span>
+	<nav class="header-links" aria-label="프로젝트 링크">
+		<a class="link-btn" href="https://github.com/tchinso/dsh-notify" target="_blank" rel="noopener">GitHub</a>
+		<a class="link-btn" href="https://github.com/tchinso/dsh-notify#readme" target="_blank" rel="noopener">설치 / README</a>
+		<button type="button" class="link-btn" id="theme-toggle" aria-label="색 테마 바꾸기: 시스템, 라이트, 다크">
+			<span class="theme-label" aria-hidden="true">테마: 시스템</span>
 		</button>
 	</nav>
 </header>
@@ -40,46 +39,46 @@
 <main>
 	<!-- ============ Demo ============ -->
 	<section class="demo" aria-labelledby="demo-heading">
-		<h2 id="demo-heading">Try the notification system</h2>
-		<p class="demo-hint">Click any button to play the exact sound the plugin uses for that Agent state.</p>
-		<div class="demo-grid" role="group" aria-label="Demo sounds">
-			<button type="button" class="demo-btn" data-sound="done" aria-label="Play Complete sound">
+		<h2 id="demo-heading">알림 소리 들어 보기</h2>
+		<p class="demo-hint">버튼을 누르면 해당 에이전트 상태에서 플러그인이 실제로 재생하는 소리를 들을 수 있습니다.</p>
+		<div class="demo-grid" role="group" aria-label="알림 소리 시연">
+			<button type="button" class="demo-btn" data-sound="done" aria-label="완료 소리 재생">
 				<span class="demo-btn-icon" aria-hidden="true">
 					<svg width="18" height="18" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>
 				</span>
-				✓ Complete
+				✓ 완료
 			</button>
-			<button type="button" class="demo-btn" data-sound="permission" aria-label="Play Approval sound">
+			<button type="button" class="demo-btn" data-sound="permission" aria-label="승인 소리 재생">
 				<span class="demo-btn-icon" aria-hidden="true">
 					<svg width="18" height="18" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96ZM208,208H48V96H208V208Zm-68-56a12,12,0,1,1-12-12A12,12,0,0,1,140,152Z"/></svg>
 				</span>
-				🔐 Approval
+				🔐 승인
 			</button>
-			<button type="button" class="demo-btn" data-sound="question" aria-label="Play Question sound">
+			<button type="button" class="demo-btn" data-sound="question" aria-label="질문 소리 재생">
 				<span class="demo-btn-icon" aria-hidden="true">
 					<svg width="18" height="18" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M140,180a12,12,0,1,1-12-12A12,12,0,0,1,140,180ZM128,72c-22.06,0-40,16.15-40,36v4a8,8,0,0,0,16,0v-4c0-11,10.77-20,24-20s24,9,24,20-10.77,20-24,20a8,8,0,0,0-8,8v8a8,8,0,0,0,16,0v-.72c18.24-3.35,32-17.9,32-35.28C168,88.15,150.06,72,128,72Zm104,56A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>
 				</span>
-				❓ Question
+				❓ 질문
 			</button>
-			<button type="button" class="demo-btn" data-sound="block" aria-label="Play Block sound">
+			<button type="button" class="demo-btn" data-sound="block" aria-label="차단 소리 재생">
 				<span class="demo-btn-icon" aria-hidden="true">
 					<svg width="18" height="18" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M236.8,188.09,149.35,36.22h0a24.76,24.76,0,0,0-42.7,0L19.2,188.09a23.51,23.51,0,0,0,0,23.72A24.35,24.35,0,0,0,40.55,224h174.9a24.35,24.35,0,0,0,21.33-12.19A23.51,23.51,0,0,0,236.8,188.09ZM222.93,203.8a8.5,8.5,0,0,1-7.48,4.2H40.55a8.5,8.5,0,0,1-7.48-4.2,7.59,7.59,0,0,1,0-7.72L120.52,44.21a8.75,8.75,0,0,1,15,0l87.45,151.87A7.59,7.59,0,0,1,222.93,203.8ZM120,144V104a8,8,0,0,1,16,0v40a8,8,0,0,1-16,0Zm20,36a12,12,0,1,1-12-12A12,12,0,0,1,140,180Z"/></svg>
 				</span>
-				⚠ Block
+				⚠ 차단
 			</button>
-			<button type="button" class="demo-btn" data-sound="error" aria-label="Play Error sound">
+			<button type="button" class="demo-btn" data-sound="error" aria-label="오류 소리 재생">
 				<span class="demo-btn-icon" aria-hidden="true">
 					<svg width="18" height="18" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M165.66,101.66,139.31,128l26.35,26.34a8,8,0,0,1-11.32,11.32L128,139.31l-26.34,26.35a8,8,0,0,1-11.32-11.32L116.69,128,90.34,101.66a8,8,0,0,1,11.32-11.32L128,116.69l26.34-26.35a8,8,0,0,1,11.32,11.32ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>
 				</span>
-				✗ Error
+				✗ 오류
 			</button>
 		</div>
-		<p class="demo-status" id="demo-status" role="status" aria-live="polite">Task completed</p>
+		<p class="demo-status" id="demo-status" role="status" aria-live="polite">작업 완료</p>
 	</section>
 
 	<!-- ============ Sound cards ============ -->
 	<section class="cards" aria-labelledby="cards-heading">
-		<h2 id="cards-heading">Sound library</h2>
+		<h2 id="cards-heading">소리 모음</h2>
 		<div class="cards-grid">
 
 			<article class="card" data-card="done">
@@ -88,24 +87,24 @@
 						<svg width="26" height="26" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>
 					</span>
 					<div>
-						<h3 class="card-event">Complete</h3>
-						<p class="card-sound">semantic sound: <code>done</code></p>
+						<h3 class="card-event">완료</h3>
+						<p class="card-sound">의미 소리: <code>done</code></p>
 					</div>
 				</div>
-				<p class="card-meta">Source: react-sounds — <span class="rs-name">ui/success_bling</span></p>
-				<p class="card-meta">File: <code>sounds/done.wav</code> · 0.76s</p>
+				<p class="card-meta">음원 출처: 저장소 포함 음원 (제작자 미확인)</p>
+				<p class="card-meta">파일: <code>sounds/done.wav</code></p>
 				<div class="card-controls">
-					<button type="button" class="play-btn" data-play="done" aria-label="Play Complete sound">
-						<span class="play-glyph" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg"><path class="play-path" fill="currentColor" d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/><path class="pause-path" fill="currentColor" d="M200,32H160a16,16,0,0,0-16,16V208a16,16,0,0,0,16,16h40a16,16,0,0,0,16-16V48A16,16,0,0,0,200,32Zm0,176H160V48h40ZM96,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16H96a16,16,0,0,0,16-16V48A16,16,0,0,0,96,32Zm0,176H56V48H96Z"/></svg></span><span class="play-text">Play</span>
+					<button type="button" class="play-btn" data-play="done" aria-label="완료 소리 재생">
+						<span class="play-glyph" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg"><path class="play-path" fill="currentColor" d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/><path class="pause-path" fill="currentColor" d="M200,32H160a16,16,0,0,0-16,16V208a16,16,0,0,0,16,16h40a16,16,0,0,0,16-16V48A16,16,0,0,0,200,32Zm0,176H160V48h40ZM96,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16H96a16,16,0,0,0,16-16V48A16,16,0,0,0,96,32Zm0,176H56V48H96Z"/></svg></span><span class="play-text">재생</span>
 					</button>
-					<div class="progress" role="progressbar" aria-label="Playback progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+					<div class="progress" role="progressbar" aria-label="재생 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
 						<div class="progress-fill"></div>
 					</div>
-					<span class="card-time" aria-hidden="true">0.0 / 0.8s</span>
+					<span class="card-time" aria-hidden="true"></span>
 				</div>
 				<div class="volume-row">
-					<label class="volume-label" for="vol-done">Volume</label>
-					<input type="range" id="vol-done" class="volume" min="0" max="100" value="100" aria-label="Volume for Complete sound">
+					<label class="volume-label" for="vol-done">볼륨</label>
+					<input type="range" id="vol-done" class="volume" min="0" max="100" value="100" aria-label="완료 소리 볼륨">
 				</div>
 				<audio class="card-audio" data-audio="done" src="sounds/done.wav" preload="none"></audio>
 			</article>
@@ -116,24 +115,24 @@
 						<svg width="26" height="26" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96ZM208,208H48V96H208V208Zm-68-56a12,12,0,1,1-12-12A12,12,0,0,1,140,152Z"/></svg>
 					</span>
 					<div>
-						<h3 class="card-event">Approval</h3>
-						<p class="card-sound">semantic sound: <code>permission</code></p>
+						<h3 class="card-event">승인</h3>
+						<p class="card-sound">의미 소리: <code>permission</code></p>
 					</div>
 				</div>
-				<p class="card-meta">Source: react-sounds — <span class="rs-name">notification/notification</span></p>
-				<p class="card-meta">File: <code>sounds/permission.wav</code> · 0.86s</p>
+				<p class="card-meta">음원 출처: 저장소 포함 음원 (제작자 미확인)</p>
+				<p class="card-meta">파일: <code>sounds/permission.wav</code></p>
 				<div class="card-controls">
-					<button type="button" class="play-btn" data-play="permission" aria-label="Play Approval sound">
-						<span class="play-glyph" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg"><path class="play-path" fill="currentColor" d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/><path class="pause-path" fill="currentColor" d="M200,32H160a16,16,0,0,0-16,16V208a16,16,0,0,0,16,16h40a16,16,0,0,0,16-16V48A16,16,0,0,0,200,32Zm0,176H160V48h40ZM96,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16H96a16,16,0,0,0,16-16V48A16,16,0,0,0,96,32Zm0,176H56V48H96Z"/></svg></span><span class="play-text">Play</span>
+					<button type="button" class="play-btn" data-play="permission" aria-label="승인 소리 재생">
+						<span class="play-glyph" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg"><path class="play-path" fill="currentColor" d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/><path class="pause-path" fill="currentColor" d="M200,32H160a16,16,0,0,0-16,16V208a16,16,0,0,0,16,16h40a16,16,0,0,0,16-16V48A16,16,0,0,0,200,32Zm0,176H160V48h40ZM96,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16H96a16,16,0,0,0,16-16V48A16,16,0,0,0,96,32Zm0,176H56V48H96Z"/></svg></span><span class="play-text">재생</span>
 					</button>
-					<div class="progress" role="progressbar" aria-label="Playback progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+					<div class="progress" role="progressbar" aria-label="재생 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
 						<div class="progress-fill"></div>
 					</div>
-					<span class="card-time" aria-hidden="true">0.0 / 0.9s</span>
+					<span class="card-time" aria-hidden="true"></span>
 				</div>
 				<div class="volume-row">
-					<label class="volume-label" for="vol-permission">Volume</label>
-					<input type="range" id="vol-permission" class="volume" min="0" max="100" value="100" aria-label="Volume for Approval sound">
+					<label class="volume-label" for="vol-permission">볼륨</label>
+					<input type="range" id="vol-permission" class="volume" min="0" max="100" value="100" aria-label="승인 소리 볼륨">
 				</div>
 				<audio class="card-audio" data-audio="permission" src="sounds/permission.wav" preload="none"></audio>
 			</article>
@@ -144,24 +143,24 @@
 						<svg width="26" height="26" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M140,180a12,12,0,1,1-12-12A12,12,0,0,1,140,180ZM128,72c-22.06,0-40,16.15-40,36v4a8,8,0,0,0,16,0v-4c0-11,10.77-20,24-20s24,9,24,20-10.77,20-24,20a8,8,0,0,0-8,8v8a8,8,0,0,0,16,0v-.72c18.24-3.35,32-17.9,32-35.28C168,88.15,150.06,72,128,72Zm104,56A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>
 					</span>
 					<div>
-						<h3 class="card-event">Question</h3>
-						<p class="card-sound">semantic sound: <code>question</code></p>
+						<h3 class="card-event">질문</h3>
+						<p class="card-sound">의미 소리: <code>question</code></p>
 					</div>
 				</div>
-				<p class="card-meta">Source: react-sounds — <span class="rs-name">notification/info</span></p>
-				<p class="card-meta">File: <code>sounds/question.wav</code> · 0.86s</p>
+				<p class="card-meta">음원 출처: 저장소 포함 음원 (제작자 미확인)</p>
+				<p class="card-meta">파일: <code>sounds/question.wav</code></p>
 				<div class="card-controls">
-					<button type="button" class="play-btn" data-play="question" aria-label="Play Question sound">
-						<span class="play-glyph" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg"><path class="play-path" fill="currentColor" d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/><path class="pause-path" fill="currentColor" d="M200,32H160a16,16,0,0,0-16,16V208a16,16,0,0,0,16,16h40a16,16,0,0,0,16-16V48A16,16,0,0,0,200,32Zm0,176H160V48h40ZM96,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16H96a16,16,0,0,0,16-16V48A16,16,0,0,0,96,32Zm0,176H56V48H96Z"/></svg></span><span class="play-text">Play</span>
+					<button type="button" class="play-btn" data-play="question" aria-label="질문 소리 재생">
+						<span class="play-glyph" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg"><path class="play-path" fill="currentColor" d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/><path class="pause-path" fill="currentColor" d="M200,32H160a16,16,0,0,0-16,16V208a16,16,0,0,0,16,16h40a16,16,0,0,0,16-16V48A16,16,0,0,0,200,32Zm0,176H160V48h40ZM96,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16H96a16,16,0,0,0,16-16V48A16,16,0,0,0,96,32Zm0,176H56V48H96Z"/></svg></span><span class="play-text">재생</span>
 					</button>
-					<div class="progress" role="progressbar" aria-label="Playback progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+					<div class="progress" role="progressbar" aria-label="재생 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
 						<div class="progress-fill"></div>
 					</div>
-					<span class="card-time" aria-hidden="true">0.0 / 0.9s</span>
+					<span class="card-time" aria-hidden="true"></span>
 				</div>
 				<div class="volume-row">
-					<label class="volume-label" for="vol-question">Volume</label>
-					<input type="range" id="vol-question" class="volume" min="0" max="100" value="100" aria-label="Volume for Question sound">
+					<label class="volume-label" for="vol-question">볼륨</label>
+					<input type="range" id="vol-question" class="volume" min="0" max="100" value="100" aria-label="질문 소리 볼륨">
 				</div>
 				<audio class="card-audio" data-audio="question" src="sounds/question.wav" preload="none"></audio>
 			</article>
@@ -172,24 +171,24 @@
 						<svg width="26" height="26" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M236.8,188.09,149.35,36.22h0a24.76,24.76,0,0,0-42.7,0L19.2,188.09a23.51,23.51,0,0,0,0,23.72A24.35,24.35,0,0,0,40.55,224h174.9a24.35,24.35,0,0,0,21.33-12.19A23.51,23.51,0,0,0,236.8,188.09ZM222.93,203.8a8.5,8.5,0,0,1-7.48,4.2H40.55a8.5,8.5,0,0,1-7.48-4.2,7.59,7.59,0,0,1,0-7.72L120.52,44.21a8.75,8.75,0,0,1,15,0l87.45,151.87A7.59,7.59,0,0,1,222.93,203.8ZM120,144V104a8,8,0,0,1,16,0v40a8,8,0,0,1-16,0Zm20,36a12,12,0,1,1-12-12A12,12,0,0,1,140,180Z"/></svg>
 					</span>
 					<div>
-						<h3 class="card-event">Blocked</h3>
-						<p class="card-sound">semantic sound: <code>block</code></p>
+						<h3 class="card-event">차단</h3>
+						<p class="card-sound">의미 소리: <code>block</code></p>
 					</div>
 				</div>
-				<p class="card-meta">Source: react-sounds — <span class="rs-name">ui/blocked</span></p>
-				<p class="card-meta">File: <code>sounds/block.wav</code> · 0.89s</p>
+				<p class="card-meta">음원 출처: 저장소 포함 음원 (제작자 미확인)</p>
+				<p class="card-meta">파일: <code>sounds/block.wav</code></p>
 				<div class="card-controls">
-					<button type="button" class="play-btn" data-play="block" aria-label="Play Block sound">
-						<span class="play-glyph" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg"><path class="play-path" fill="currentColor" d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/><path class="pause-path" fill="currentColor" d="M200,32H160a16,16,0,0,0-16,16V208a16,16,0,0,0,16,16h40a16,16,0,0,0,16-16V48A16,16,0,0,0,200,32Zm0,176H160V48h40ZM96,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16H96a16,16,0,0,0,16-16V48A16,16,0,0,0,96,32Zm0,176H56V48H96Z"/></svg></span><span class="play-text">Play</span>
+					<button type="button" class="play-btn" data-play="block" aria-label="차단 소리 재생">
+						<span class="play-glyph" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg"><path class="play-path" fill="currentColor" d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/><path class="pause-path" fill="currentColor" d="M200,32H160a16,16,0,0,0-16,16V208a16,16,0,0,0,16,16h40a16,16,0,0,0,16-16V48A16,16,0,0,0,200,32Zm0,176H160V48h40ZM96,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16H96a16,16,0,0,0,16-16V48A16,16,0,0,0,96,32Zm0,176H56V48H96Z"/></svg></span><span class="play-text">재생</span>
 					</button>
-					<div class="progress" role="progressbar" aria-label="Playback progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+					<div class="progress" role="progressbar" aria-label="재생 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
 						<div class="progress-fill"></div>
 					</div>
-					<span class="card-time" aria-hidden="true">0.0 / 0.9s</span>
+					<span class="card-time" aria-hidden="true"></span>
 				</div>
 				<div class="volume-row">
-					<label class="volume-label" for="vol-block">Volume</label>
-					<input type="range" id="vol-block" class="volume" min="0" max="100" value="100" aria-label="Volume for Block sound">
+					<label class="volume-label" for="vol-block">볼륨</label>
+					<input type="range" id="vol-block" class="volume" min="0" max="100" value="100" aria-label="차단 소리 볼륨">
 				</div>
 				<audio class="card-audio" data-audio="block" src="sounds/block.wav" preload="none"></audio>
 			</article>
@@ -200,24 +199,24 @@
 						<svg width="26" height="26" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M165.66,101.66,139.31,128l26.35,26.34a8,8,0,0,1-11.32,11.32L128,139.31l-26.34,26.35a8,8,0,0,1-11.32-11.32L116.69,128,90.34,101.66a8,8,0,0,1,11.32-11.32L128,116.69l26.34-26.35a8,8,0,0,1,11.32,11.32ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>
 					</span>
 					<div>
-						<h3 class="card-event">Error</h3>
-						<p class="card-sound">semantic sound: <code>error</code></p>
+						<h3 class="card-event">오류</h3>
+						<p class="card-sound">의미 소리: <code>error</code></p>
 					</div>
 				</div>
-				<p class="card-meta">Source: react-sounds — <span class="rs-name">notification/error</span></p>
-				<p class="card-meta">File: <code>sounds/error.wav</code> · 0.55s</p>
+				<p class="card-meta">음원 출처: 저장소 포함 음원 (제작자 미확인)</p>
+				<p class="card-meta">파일: <code>sounds/error.wav</code></p>
 				<div class="card-controls">
-					<button type="button" class="play-btn" data-play="error" aria-label="Play Error sound">
-						<span class="play-glyph" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg"><path class="play-path" fill="currentColor" d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/><path class="pause-path" fill="currentColor" d="M200,32H160a16,16,0,0,0-16,16V208a16,16,0,0,0,16,16h40a16,16,0,0,0,16-16V48A16,16,0,0,0,200,32Zm0,176H160V48h40ZM96,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16H96a16,16,0,0,0,16-16V48A16,16,0,0,0,96,32Zm0,176H56V48H96Z"/></svg></span><span class="play-text">Play</span>
+					<button type="button" class="play-btn" data-play="error" aria-label="오류 소리 재생">
+						<span class="play-glyph" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg"><path class="play-path" fill="currentColor" d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/><path class="pause-path" fill="currentColor" d="M200,32H160a16,16,0,0,0-16,16V208a16,16,0,0,0,16,16h40a16,16,0,0,0,16-16V48A16,16,0,0,0,200,32Zm0,176H160V48h40ZM96,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16H96a16,16,0,0,0,16-16V48A16,16,0,0,0,96,32Zm0,176H56V48H96Z"/></svg></span><span class="play-text">재생</span>
 					</button>
-					<div class="progress" role="progressbar" aria-label="Playback progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+					<div class="progress" role="progressbar" aria-label="재생 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
 						<div class="progress-fill"></div>
 					</div>
-					<span class="card-time" aria-hidden="true">0.0 / 0.6s</span>
+					<span class="card-time" aria-hidden="true"></span>
 				</div>
 				<div class="volume-row">
-					<label class="volume-label" for="vol-error">Volume</label>
-					<input type="range" id="vol-error" class="volume" min="0" max="100" value="100" aria-label="Volume for Error sound">
+					<label class="volume-label" for="vol-error">볼륨</label>
+					<input type="range" id="vol-error" class="volume" min="0" max="100" value="100" aria-label="오류 소리 볼륨">
 				</div>
 				<audio class="card-audio" data-audio="error" src="sounds/error.wav" preload="none"></audio>
 			</article>
@@ -227,33 +226,31 @@
 
 	<!-- ============ Sound design ============ -->
 	<section class="notes" aria-labelledby="notes-heading">
-		<h2 id="notes-heading">Sound design</h2>
-		<p>Each event has its own semantic sound identity. The notification system does not rely on counting repeated beeps to communicate meaning.</p>
+		<h2 id="notes-heading">소리 설계</h2>
+		<p>각 이벤트는 저마다 다른 의미의 소리를 가집니다. 같은 소리를 몇 번 반복하는지로 의미를 구분하지 않습니다.</p>
 		<ul class="notes-list">
-			<li><code>done</code> — normal completion</li>
-			<li><code>permission</code> — approval required (human action pending)</li>
-			<li><code>question</code> — the agent is waiting for your answer</li>
-			<li><code>block</code> — goal blocked</li>
-			<li><code>error</code> — something went wrong</li>
+			<li><code>done</code> — 정상 완료</li>
+			<li><code>permission</code> — 승인 필요(사용자 동작 대기)</li>
+			<li><code>question</code> — 에이전트가 답변을 기다리는 중</li>
+			<li><code>block</code> — 목표가 차단됨</li>
+			<li><code>error</code> — 오류 발생</li>
 		</ul>
 		<p>
-			Sounds play in one of three playback modes: <strong>browser</strong>
-			(Web Audio inside DSH Web), <strong>backend</strong> (host audio:
-			WAV or BEL), or <strong>none</strong> (logs only). See the
-			<a href="https://github.com/zyar-er/dsh-notify-bell#readme" target="_blank" rel="noopener">README</a>
-			for details.
+			소리는 세 가지 재생 위치 중 하나에서 재생됩니다: <strong>브라우저</strong>(DSH Web 안의 Web Audio),
+			<strong>백엔드</strong>(호스트 오디오: WAV 또는 BEL), <strong>사용 안 함</strong>(기록만).
+			자세한 내용은 <a href="https://github.com/tchinso/dsh-notify#readme" target="_blank" rel="noopener">README</a>를 참고하세요.
 		</p>
 		<p class="notes-src">
-			Sound assets are sourced from
-			<a href="https://github.com/e3ntity/react-sounds" target="_blank" rel="noopener">react-sounds</a>.
-			Only the five referenced sound names are used; this page is an independent showcase and is not affiliated with react-sounds.
+			이 페이지는 저장소에 포함된 현재 WAV 음원을 미리 듣는 별도 페이지입니다.
+			현재 음원의 제작자와 이용 조건은 확인되지 않았습니다. 이전 음원과 그 출처 기록은
+			<a href="https://github.com/tchinso/dsh-notify/blob/main/NOTICE.md" target="_blank" rel="noopener">NOTICE.md</a>에 보존되어 있습니다.
 		</p>
 	</section>
 </main>
 
 <footer class="site-footer">
-	<p>DSH Notify Bell · v0.12.0 · semantic sounds for <a href="https://github.com/deepseek-ai/deepseek-harness" target="_blank" rel="noopener">DeepSeek Harness</a></p>
-	<p class="footer-credits">Icons: <a href="https://phosphoricons.com/" target="_blank" rel="noopener">Phosphor Icons</a> (MIT License)</p>
+	<p>DSH Notify · v0.12.0 · <a href="https://github.com/deepseek-ai/deepseek-harness" target="_blank" rel="noopener">DeepSeek Harness</a>를 위한 의미 알림 소리</p>
+	<p class="footer-credits">아이콘: <a href="https://phosphoricons.com/" target="_blank" rel="noopener">Phosphor Icons</a> (MIT License)</p>
 </footer>
 
 <script src="app.js"></script>

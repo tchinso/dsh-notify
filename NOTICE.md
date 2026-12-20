@@ -1,26 +1,21 @@
-# Third-Party Notices
+# 제3자 고지
 
-This repository distributes third-party sound and icon assets alongside its
-own MIT-licensed code. Their copyrights remain with their respective authors.
+이 저장소는 자체 MIT 라이선스 코드와 함께 제3자 아이콘 및 음원을 배포합니다.
+각 저작권은 해당 저작자에게 있습니다.
 
-## react-sounds
+## 현재 번들 음원
 
-The notification sound assets bundled with dsh-notify-bell
-(`sound-showcase/sounds/*.wav`, the WAV sound pack shipped in the npm
-package) are derived from
-[react-sounds](https://github.com/e3ntity/react-sounds).
+`sound-showcase/sounds/done.wav`, `permission.wav`, `question.wav`, `block.wav`, `error.wav`는
+이 저장소에 포함된 현재 음원입니다. 이 음원들의 제작자와 이용 조건(라이선스)은 아직 확인되지 않았습니다.
+확인되지 않은 출처를 추정해 표기하지 않습니다.
 
-With `playback: backend`, the plugin plays these files from the directory
-set by the `wav.directory` config (default
-`~/.config/dsh/notify-bell/sounds`); with the default `playback: browser`,
-the Web UI fetches them directly from the package
-(`GET /notify-bell/sounds/*.wav`). Neither mode installs them into the
-config directory automatically — missing files fall back to the terminal
-BEL.
+## react-sounds (이전 음원 기록)
 
-react-sounds is licensed under the MIT License.
+아래는 교체 전 번들 음원에 대한 기록이며, 현재 `sound-showcase/sounds/*.wav`의 출처를 뜻하지 않습니다.
 
-The following sound assets are used:
+이전 버전의 dsh-notify-bell에 포함된 음원은
+[react-sounds](https://github.com/e3ntity/react-sounds)에서 가져온 것입니다.
+이전 문서에 기록된 파일별 대응은 다음과 같습니다.
 
 - `ui/success_bling` → `done.wav`
 - `notification/notification` → `permission.wav`
@@ -28,20 +23,21 @@ The following sound assets are used:
 - `ui/blocked` → `block.wav`
 - `notification/error` → `error.wav`
 
+react-sounds는 MIT License로 배포됩니다.
+
 Copyright © Lukas Schneider.
 
-See the react-sounds repository for the full license text:
+전체 라이선스 문구는 react-sounds 저장소를 참고하세요:
 https://github.com/e3ntity/react-sounds
 
 ## Phosphor Icons
 
-The Web UI button and the showcase site use icons from
-[Phosphor Icons](https://phosphoricons.com/), including `bell` and
-`bell-slash` (regular weight, SVG assets from `@phosphor-icons/core`).
+Web UI 버튼과 미리 듣기 페이지는 [Phosphor Icons](https://phosphoricons.com/)의
+`bell`, `bell-slash` 아이콘(regular weight, `@phosphor-icons/core`의 SVG 자산)을 사용합니다.
 
-Phosphor Icons is licensed under the MIT License.
+Phosphor Icons는 MIT License로 배포됩니다.
 
 Copyright © 2023 Phosphor Icons.
 
-See:
+참고:
 https://github.com/phosphor-icons/core/blob/main/LICENSE

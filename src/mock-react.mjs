@@ -1,6 +1,6 @@
 /**
- * 测试用 React 替身（仅用于 node 环境 import client.js 的纯逻辑导出）。
- * 不参与浏览器运行；浏览器端由 web shell 的静态模块映射提供真实 react。
+ * 테스트용 React 대역. client.js의 순수 로직을 Node에서 불러오기 위한 것일 뿐,
+ * 브라우저에서는 web shell의 정적 모듈 매핑이 실제 react를 제공합니다.
  */
 export const useState = (init) => [typeof init === 'function' ? init() : init, () => {}];
 export const useEffect = () => {};

@@ -1,20 +1,19 @@
 /**
- * dsh-notify-bell — 日志后端。
+ * dsh-notify — 로그 백엔드.
  *
- * 职责：把通知文本写到 stdout（前台终端可见，重定向时落盘），
- * 并按 maxLength 截断长文本（超出以 … 结尾）。
+ * 알림 문구를 stdout에 씁니다. maxLength를 넘는 요약은 …로 줄입니다.
  */
 export function createLogBackend(options = {}) {
 	const write = options.write ?? ((chunk) => process.stdout.write(chunk));
 	const maxLength = options.maxLength ?? 120;
 
-	/** 截断文本到 maxLength 字符，超出以 … 结尾。 */
+	/** 텍스트를 maxLength 글자로 줄입니다(넘치면 …). */
 	const truncate = (text) => {
 		const str = String(text);
 		return str.length > maxLength ? str.slice(0, maxLength) + '…' : str;
 	};
 
-	/** 输出一行日志（自带换行）。 */
+	/** 한 줄을 출력합니다(줄바꿈 포함). */
 	const line = (text) => write(String(text) + '\n');
 
 	return { truncate, line };

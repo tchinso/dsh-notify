@@ -1,75 +1,59 @@
 /**
- * dsh-notify-bell — 配置模块（v0.10：官方 Config schema + cordis 配置合并）。
+ * dsh-notify — 설정 모듈 (Schemastery Config + legacy 파일 병합).
  *
- * 配置来源（按优先级）：
- *   1. Cordis 配置（cordis.yml 的 config 字段，经 `Config` schema 校验，
- *      仅"显式设置"的字段参与合并——与内置默认值不同的字段）。
- *   2. `~/.config/dsh/notify-bell.json` legacy 文件（可用环境变量
- *      `DSH_NOTIFY_BELL_CONFIG` 覆盖路径；Web 开关的运行时状态也写在这里）。
- *   3. 内置默认值（schema 默认 == DEFAULT_CONFIG）。
+ * 적용 우선순위:
+ *   1. DSH Cordis 플러그인 설정 (profile patch의 plugin config; Config 스키마로 검증)
+ *   2. ~/.config/dsh/notify-bell.json (환경 변수 DSH_NOTIFY_BELL_CONFIG로 경로 변경 가능)
+ *   3. 내장 기본값
  *
- * 文件不存在时使用内置默认值；JSON 非法时打印 warning 并回退默认值；
- * 字段级类型校验，非法字段静默回退默认值。运行时依赖仅
- * @deepseek-ai/schemastery（DSH 自带的 Config schema 实现）+ node 内置
- * （node:fs / node:os / node:path）。
+ * Cordis가 넘긴 설정은 스키마가 기본값으로 채우므로 "기본값과 다른 필드"만
+ * 명시적 설정으로 취급합니다. 따라서 사용자가 스키마 기본값과 같은 값을
+ * Cordis에 명시해도 (예: soundPack: "wav") 파일 계층보다 우선한다고 판별할 수
+ * 없습니다. 이 제한은 기존 동작을 그대로 보존합니다.
  *
- * 事件层只暴露语义化 sound（done / block / permission / error / question）；
- * "响几声/什么节奏/播什么文件"由 backend 内部决定（bell.js / wav.js）。
- * soundPack 选择声音素材来源（backend）：'default' → BEL；'wav' → 本地
- * WAV 文件播放（失败自动 fallback 到 BEL）。
- * playback 选择播放位置：'backend' → 本机终端（BEL/WAV 后端）；'browser'
- * → 只通过 SSE 把 semantic sound 推给 DSH Web 客户端，由浏览器播放
- * （本阶段实验：事件分类仍由后端完成，浏览器只负责播放）。
- * 旧版 `bellCount` 配置仍然兼容：1 → done，2 → permission，3 → error，
- * 其他值回退该事件的默认 sound；`sound` 优先于 `bellCount`。
+ * 파일이 없으면 기본값을, JSON이 잘못되면 경고하고 기본값을 사용합니다.
+ * Web UI의 enabled/playback 변경은 writeField로 파일에 원자적으로 기록합니다.
  */
 import { readFileSync, writeFileSync, renameSync, mkdirSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import Schema from '@deepseek-ai/schemastery';
+import { SEMANTIC_SOUNDS, EVENT_SOUNDS, SOUND_FILES, SOUND_URLS } from './sounds.js';
 
-/** 语义化 sound 词汇表（事件层唯一的声音语义）。 */
-export const SEMANTIC_SOUNDS = Object.freeze(['done', 'block', 'permission', 'question', 'error', 'default']);
+export { SEMANTIC_SOUNDS, EVENT_SOUNDS, SOUND_FILES, SOUND_URLS };
 
-/** 每个事件类型的默认语义 sound。 */
-export const DEFAULT_EVENT_SOUNDS = Object.freeze({
-	complete: 'done',
-	block: 'block',
-	approval: 'permission',
-	question: 'question',
-	error: 'error'
-});
+/** 예전 이벤트별 기본 소리 이름(호환용 export). */
+export const DEFAULT_EVENT_SOUNDS = EVENT_SOUNDS;
 
-/** 旧 bellCount 配置的兼容映射（仅 BEL backend 时代的历史语义）。 */
+/** 패키지에 포함된 WAV 디렉터리(절대 경로). */
+export const BUNDLED_SOUND_DIRECTORY = fileURLToPath(new URL('../sound-showcase/sounds/', import.meta.url));
+
+/** 예전 bellCount 설정의 호환 매핑(이전 BEL 의미). */
 const BELL_COUNT_TO_SOUND = Object.freeze({
 	1: 'done',
 	2: 'permission',
 	3: 'error'
 });
 
-/** 已实现的 soundPack：'default' → BEL backend；'wav' → 本地音频 backend。 */
+/** 지원하는 soundPack: 'wav'(패키지/사용자 WAV) 또는 'default'(BEL 전용, 이전 설정). */
 export const VALID_SOUND_PACKS = Object.freeze(['default', 'wav']);
 
-/**
- * 已实现的 playback：'browser' → SSE 推送给浏览器播放；'backend' →
- * 本机终端播放（BEL/WAV）；'none' → 只留日志，两端都不播放。
- * 事件分类始终在后端，浏览器不复制分类逻辑。默认 browser
- * （面向 DSH Web 用户的主要体验）。
- */
+/** 지원하는 playback: browser | backend | none. */
 export const VALID_PLAYBACKS = Object.freeze(['browser', 'backend', 'none']);
 
-/** WAV backend 的 fallback 策略（当前仅支持回退到 BEL）。 */
+/** WAV backend의 fallback 정책(현재 BEL 하나만 지원). */
 const VALID_WAV_FALLBACKS = Object.freeze(['bell']);
 
-/** 展开开头的 ~ 为用户主目录。 */
+/** 문자열 앞의 ~/를 홈 디렉터리로 펼칩니다. */
 function expandTilde(path, home = homedir()) {
 	return typeof path === 'string' && path.startsWith('~/') ? join(home, path.slice(2)) : path;
 }
 
-/** 内置默认配置（与 ~/.config/dsh/notify-bell.json 的推荐内容一致）。 */
+/** 내장 기본값. Config 스키마 기본값과 정확히 같아야 합니다. */
 export const DEFAULT_CONFIG = Object.freeze({
 	enabled: true,
-	minDuration: 10,
+	minDuration: 0,
 	objective: Object.freeze({ maxLength: 120 }),
 	events: Object.freeze({
 		complete: Object.freeze({ enabled: true, sound: 'done' }),
@@ -78,35 +62,32 @@ export const DEFAULT_CONFIG = Object.freeze({
 		question: Object.freeze({ enabled: true, sound: 'question' }),
 		error: Object.freeze({ enabled: true, sound: 'error' })
 	}),
-	soundPack: 'default',
+	soundPack: 'wav',
 	playback: 'browser',
 	wav: Object.freeze({
-		directory: '~/.config/dsh/notify-bell/sounds',
+		directory: BUNDLED_SOUND_DIRECTORY,
 		fallback: 'bell'
 	}),
 	bell: Object.freeze({ gapMs: 150, permissionGapMs: 300 })
 });
 
-/** 深拷贝默认配置（调用方可以安全修改返回值）。 */
+/** 기본값의 깊은 복사본을 돌려줍니다. */
 export function cloneDefaults() {
 	return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
 }
 
-/**
- * 官方 Cordis `Config` schema（Schemastery，Standard Schema 接口）。
- *
- * Cordis 加载插件时用它校验 cordis.yml 的 config 并填充默认值：
- * 非法配置在加载期 fail loudly（抛 ValidationError），而不是静默回退。
- * 默认值必须与 DEFAULT_CONFIG 保持一致（测试断言两者深相等）。
- */
 const eventSchema = (defaultSound) => Schema.object({
 	enabled: Schema.boolean().default(true),
 	sound: Schema.union([...SEMANTIC_SOUNDS]).default(defaultSound)
 });
 
+/**
+ * 공식 Cordis Config 스키마. 잘못된 값은 불러오기 시점에 검증 오류를 냅니다.
+ * 기본값은 DEFAULT_CONFIG와 같아야 합니다.
+ */
 export const Config = Schema.object({
 	enabled: Schema.boolean().default(true),
-	minDuration: Schema.number().default(10),
+	minDuration: Schema.number().min(0).default(0),
 	objective: Schema.object({
 		maxLength: Schema.number().default(120)
 	}),
@@ -117,10 +98,10 @@ export const Config = Schema.object({
 		question: eventSchema('question'),
 		error: eventSchema('error')
 	}),
-	soundPack: Schema.union([...VALID_SOUND_PACKS]).default('default'),
+	soundPack: Schema.union([...VALID_SOUND_PACKS]).default('wav'),
 	playback: Schema.union([...VALID_PLAYBACKS]).default('browser'),
 	wav: Schema.object({
-		directory: Schema.string().default('~/.config/dsh/notify-bell/sounds'),
+		directory: Schema.string().default(BUNDLED_SOUND_DIRECTORY),
 		fallback: Schema.union([...VALID_WAV_FALLBACKS]).default('bell')
 	}),
 	bell: Schema.object({
@@ -129,25 +110,26 @@ export const Config = Schema.object({
 	})
 });
 
-/** 递归合并：over 的字段覆盖 base（undefined 值跳过），返回新对象。 */
+/** 평범한 객체인지 확인합니다(배열·null 제외). */
+function isPlainObject(value) {
+	return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/** base 위에 over의 정의된 값만 덮어쓴 깊은 병합 결과를 돌려줍니다. */
 function deepMerge(base, over) {
 	const out = { ...base };
 	for (const key of Object.keys(over)) {
 		const value = over[key];
 		if (value === undefined) continue;
-		if (isPlainObject(value) && isPlainObject(out[key])) {
-			out[key] = deepMerge(out[key], value);
-		} else {
-			out[key] = value;
-		}
+		if (isPlainObject(value) && isPlainObject(out[key])) out[key] = deepMerge(out[key], value);
+		else out[key] = value;
 	}
 	return out;
 }
 
 /**
- * 从 Cordis 校验后的配置中提取"用户显式设置"的字段（与 defaults 不同的
- * 叶子值），返回只含差异的部分对象（结构同 config）。schema 默认值已
- * 被 Cordis 填充，因此"与默认相同"的字段视为未显式设置。
+ * 스키마가 기본값으로 채운 설정에서 "기본값과 다른" 잎 값만 뽑아냅니다.
+ * 이 값들이 파일 계층보다 우선하는 Cordis 명시 설정으로 취급됩니다.
  */
 export function explicitFields(config, defaults = DEFAULT_CONFIG) {
 	const out = {};
@@ -168,18 +150,13 @@ export function explicitFields(config, defaults = DEFAULT_CONFIG) {
 	return out;
 }
 
-/**
- * 合并配置层：legacy 文件配置为 base，Cordis 显式字段覆盖它。
- * 最终结果再经 sanitizeConfig 兜底（类型校验 + bellCount 兼容）。
- * @param cordisConfig - Cordis 传入的配置（schema 校验 + 默认填充）。
- * @param fileConfig - loadConfig 的 legacy 文件配置（sanitize 后的完整值）。
- */
+/** legacy 파일 계층 위에 Cordis 명시 필드를 덮어쓴 최종 설정을 돌려줍니다. */
 export function mergeConfig(cordisConfig, fileConfig) {
 	const explicit = explicitFields(cordisConfig ?? {});
 	return sanitizeConfig(deepMerge(fileConfig, explicit));
 }
 
-/** 解析配置路径：环境变量覆盖优先，否则 <home>/.config/dsh/notify-bell.json。 */
+/** 설정 파일 경로: 환경 변수 우선, 아니면 <home>/.config/dsh/notify-bell.json. */
 export function defaultConfigPath(env = process.env, home = homedir()) {
 	const override = env?.DSH_NOTIFY_BELL_CONFIG;
 	return typeof override === 'string' && override.length > 0 ? override : join(home, '.config', 'dsh', 'notify-bell.json');
@@ -187,14 +164,11 @@ export function defaultConfigPath(env = process.env, home = homedir()) {
 
 const isFiniteNumber = (value) => typeof value === 'number' && Number.isFinite(value);
 const isPositive = (value) => isFiniteNumber(value) && value > 0;
+const isNonNegative = (value) => isFiniteNumber(value) && value >= 0;
 const isPositiveInt = (value) => isPositive(value) && Number.isInteger(value);
 const isNonNegativeInt = (value) => isFiniteNumber(value) && Number.isInteger(value) && value >= 0;
-const isPlainObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
 
-/**
- * 校验单个事件子配置（enabled + sound）。
- * sound 优先级：合法 sound > 旧 bellCount 兼容映射 > 事件默认 sound。
- */
+/** 이벤트 하나의 설정(enabled + sound)을 검증합니다. sound > bellCount > 기본 소리. */
 function sanitizeEvent(rawEvent, fallback) {
 	const raw = isPlainObject(rawEvent) ? rawEvent : {};
 	let sound;
@@ -211,15 +185,12 @@ function sanitizeEvent(rawEvent, fallback) {
 	};
 }
 
-/**
- * 对解析后的原始 JSON 做字段级类型校验：合法字段生效，非法字段回退
- * 默认值。整个 raw 不是对象时整体回退默认。
- */
+/** 원시 설정 값에 필드별 타입 검증을 적용해 완성된 설정을 돌려줍니다. */
 export function sanitizeConfig(raw) {
 	const cfg = cloneDefaults();
 	if (!isPlainObject(raw)) return cfg;
 	if (typeof raw.enabled === 'boolean') cfg.enabled = raw.enabled;
-	if (isPositive(raw.minDuration)) cfg.minDuration = raw.minDuration;
+	if (isNonNegative(raw.minDuration)) cfg.minDuration = raw.minDuration;
 	if (isPlainObject(raw.objective) && isPositiveInt(raw.objective.maxLength)) cfg.objective.maxLength = raw.objective.maxLength;
 	if (isPlainObject(raw.events)) {
 		cfg.events.complete = sanitizeEvent(raw.events.complete, cfg.events.complete);
@@ -238,18 +209,12 @@ export function sanitizeConfig(raw) {
 		if (isPositive(raw.bell.gapMs)) cfg.bell.gapMs = raw.bell.gapMs;
 		if (isPositive(raw.bell.permissionGapMs)) cfg.bell.permissionGapMs = raw.bell.permissionGapMs;
 	}
-	// 统一展开 wav.directory 的 ~（无论来自默认值还是用户配置）。
 	cfg.wav.directory = expandTilde(cfg.wav.directory);
 	return cfg;
 }
 
 /**
- * 加载并校验配置。
- * @param options.configPath - 显式配置文件路径（测试注入；缺省走环境变量/默认路径）。
- * @param options.env - 环境变量快照（测试注入）。
- * @param options.home - 主目录（测试注入）。
- * @param options.readFile - 文件读取实现（测试注入）。
- * @param options.warn - warning 输出（缺省写 stderr）。
+ * 설정 파일을 읽고 검증합니다.
  * @returns { path, config, source: 'file' | 'default' }
  */
 export function loadConfig(options = {}) {
@@ -263,7 +228,7 @@ export function loadConfig(options = {}) {
 		raw = JSON.parse(readFile(path, 'utf8'));
 	} catch (error) {
 		if (error?.code !== 'ENOENT') {
-			warn(`[notify-bell] config ${path} is not valid JSON, falling back to defaults: ${error.message}`);
+			warn('[notify-bell] 설정 파일 ' + path + '의 JSON이 올바르지 않아 기본값을 사용합니다: ' + error.message);
 		}
 		return { path, config: sanitizeConfig({}), source: 'default' };
 	}
@@ -271,14 +236,9 @@ export function loadConfig(options = {}) {
 }
 
 /**
- * 原子更新配置文件的一个顶层字段（保留其他所有字段）。
- * - 文件不存在 → 以最小结构创建（{ [field]: value }）。
- * - 文件是非法 JSON → 抛错且不改动原文件（Web UI 据此回滚，不崩溃）。
- * - 写入方式：同目录临时文件 + rename（原子替换）。
- * @param configPath - 配置文件路径。
- * @param field - 顶层字段名。
- * @param value - 新值。
- * @throws 当原文件存在但 JSON 非法，或写入/替换失败时。
+ * 설정 파일의 최상위 필드 하나를 원자적으로 갱신합니다.
+ * 파일이 없으면 { [field]: value }를 새로 만들고, 원본 JSON이 깨져 있으면
+ * 아무것도 바꾸지 않고 오류를 던집니다.
  */
 export function writeField(configPath, field, value) {
 	let cfg = {};
@@ -286,13 +246,13 @@ export function writeField(configPath, field, value) {
 		cfg = JSON.parse(readFileSync(configPath, 'utf8'));
 	} catch (error) {
 		if (error?.code !== 'ENOENT') {
-			throw new Error(`notify-bell config ${configPath} is not valid JSON: ${error.message}`);
+			throw new Error('notify-bell 설정 파일 ' + configPath + '의 JSON이 올바르지 않습니다: ' + error.message);
 		}
 	}
 	cfg[field] = value;
 	mkdirSync(dirname(configPath), { recursive: true });
-	const tmp = `${configPath}.tmp-${process.pid}-${Date.now()}`;
-	writeFileSync(tmp, `${JSON.stringify(cfg, null, 2)}\n`);
+	const tmp = configPath + '.tmp-' + process.pid + '-' + Date.now();
+	writeFileSync(tmp, JSON.stringify(cfg, null, 2) + '\n');
 	try {
 		renameSync(tmp, configPath);
 	} catch (error) {
@@ -304,12 +264,12 @@ export function writeField(configPath, field, value) {
 	}
 }
 
-/** 原子更新 `enabled` 字段（Web 通知开关）。 */
+/** enabled 값을 원자적으로 저장합니다. */
 export function writeEnabled(configPath, enabled) {
 	writeField(configPath, 'enabled', enabled);
 }
 
-/** 原子更新 `playback` 字段（Web 播放方式选择器）。 */
+/** playback 값을 원자적으로 저장합니다. */
 export function writePlayback(configPath, playback) {
 	writeField(configPath, 'playback', playback);
 }

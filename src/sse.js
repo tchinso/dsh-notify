@@ -1,37 +1,37 @@
 /**
- * dsh-notify-bell — SSE 推送 hub（playback: "browser"）。
+ * dsh-notify — SSE 허브.
  *
- * 职责：管理 DSH Web 客户端的 Server-Sent Events 长连接，把后端分类
- * 出的 semantic sound 推给浏览器播放。后端是唯一事件事实源——本模块
- * 不分类任何事件，只广播已分类的 sound。
+ * DSH Web 클라이언트와의 Server-Sent Events 연결을 관리합니다.
+ * 이벤트를 분류하지 않고, 이미 분류된 소리와 설정 상태만 전송합니다.
  *
- * 协议：
- *   - 连接建立（GET /notify-bell/events）→ 立即写 `event: ready` 帧
- *     （enabled / playback / soundPack / version），浏览器据此知道
- *     服务端状态。
- *   - 通知 → `event: notify` 帧，data 为 { sound }（semantic sound）。
- *   - 心跳 → SSE 注释帧（`: hb`），避免 idle 连接被中间层掐断。
+ * 프로토콜:
+ *   - 연결 시 `event: ready` — enabled / playback / soundPack / version 스냅샷
+ *   - 설정 변경 시 `event: state` — { enabled, playback }
+ *   - 알림 시 `event: notify` — { sound }
+ *   - 하트비트 — SSE 주석 프레임
  *
- * 生命周期：
- *   - res 'close'（浏览器断开/页面关闭）→ 移出连接集合，广播自动跳过；
- *     连接数归零时停止心跳（省去空转定时器）。
- *   - dispose()（插件卸载/HMR）→ 停心跳、关闭全部连接。
- *   - 连接数有上限（maxConnections，默认 8），超限拒绝，防止异常
- *     客户端/多标签页无限累积。
- *   - 心跳定时器 unref，不阻塞进程退出。
- *
- * 本模块不依赖 DSH 服务，纯 node:http 响应对象操作，可单测。
+ * 연결 수는 기본 8개로 제한합니다. 마지막 연결이 사라지면 하트비트를 멈추고,
+ * 쓰기 오류·종료·오래 지속되는 역압이 감지된 연결만 정리합니다. 브라우저의
+ * EventSource는 스스로 재연결하며, 과거 알림은 다시 보내지 않습니다.
  */
 export function createSseHub(options = {}) {
 	const heartbeatMs = options.heartbeatMs ?? 15_000;
-	// 类型/范围校验：NaN 会让上限退化失效，负数会拒绝全部连接。
 	const maxConnections = Number.isSafeInteger(options.maxConnections) && options.maxConnections > 0
 		? options.maxConnections
 		: 8;
-	const connections = new Set();
-	let timer = null;
+	const backpressureMs = Number.isFinite(options.backpressureMs) && options.backpressureMs > 0
+		? options.backpressureMs
+		: 30_000;
+	const maxBufferedBytes = Number.isSafeInteger(options.maxBufferedBytes) && options.maxBufferedBytes > 0
+		? options.maxBufferedBytes
+		: 1_048_576;
 
-	/** 连接数归零时停止心跳。 */
+	const connections = new Set();
+	/** res → { bytes, timer } (drain을 기다리는 동안 쌓인 양·장시간 역압 타이머). */
+	const blocked = new Map();
+	let timer = null;
+	let disposed = false;
+
 	const stopHeartbeatIfIdle = () => {
 		if (connections.size > 0) return;
 		if (timer !== null) {
@@ -40,89 +40,141 @@ export function createSseHub(options = {}) {
 		}
 	};
 
-	/** 广播一个 notify 帧（data 必须是 JSON 可序列化对象）。 */
-	const broadcast = (data) => {
-		const text = `event: notify\ndata: ${JSON.stringify(data)}\n\n`;
-		for (const res of connections) {
-			try {
-				res.write(text);
-			} catch {
-				// 写失败（连接已断但 close 尚未触发）忽略，close 时会清理。
+	const clearBlocked = (res) => {
+		const entry = blocked.get(res);
+		if (!entry) return;
+		if (entry.timer !== null) clearTimeout(entry.timer);
+		blocked.delete(res);
+	};
+
+	const remove = (res) => {
+		clearBlocked(res);
+		connections.delete(res);
+		stopHeartbeatIfIdle();
+	};
+
+	/** 한 프레임을 씁니다. 쓰기 실패·종료·장기 역압이면 그 연결만 정리합니다. */
+	const writeFrame = (res, text) => {
+		if (!connections.has(res)) return;
+		if (res.destroyed === true || res.writableEnded === true) {
+			remove(res);
+			return;
+		}
+		let ok;
+		try {
+			ok = res.write(text);
+		} catch {
+			remove(res);
+			return;
+		}
+		if (ok === false) {
+			let entry = blocked.get(res);
+			if (!entry) {
+				entry = { bytes: 0, timer: null };
+				entry.timer = setTimeout(() => {
+					if (!blocked.has(res)) return;
+					const target = res;
+					remove(target);
+					try { target.destroy?.(); } catch { /* 무시 */ }
+				}, backpressureMs);
+				entry.timer?.unref?.();
+				blocked.set(res, entry);
 			}
+			entry.bytes += Buffer.byteLength(text);
+			if (entry.bytes > maxBufferedBytes) {
+				remove(res);
+				try { res.destroy?.(); } catch { /* 무시 */ }
+			}
+		} else if (blocked.has(res)) {
+			// drain 전에 다시 true가 왔다면 더 이상 막힌 상태가 아닙니다.
+			clearBlocked(res);
 		}
 	};
 
-	/**
-	 * 接管一个 SSE 连接：写响应头 + ready 帧，登记到广播集合。
-	 * 超过连接上限时返回 503 拒绝（不登记）。
-	 * @param req - HTTP 请求（仅用于判断是否接受）。
-	 * @param res - HTTP 响应（写头/写帧/监听 close）。
-	 * @param ready - ready 帧载荷（enabled 等运行时状态，attach 时快照）。
-	 */
+	/** 모든 연결에 지정한 event 프레임을 보냅니다. */
+	const send = (event, data) => {
+		if (disposed) return;
+		let text;
+		try {
+			text = 'event: ' + event + '\ndata: ' + JSON.stringify(data) + '\n\n';
+		} catch {
+			return;
+		}
+		for (const res of [...connections]) writeFrame(res, text);
+	};
+
+	/** 기존 알림 브로드캐스트: event: notify, data는 전달받은 JSON 값 그대로. */
+	const broadcast = (data) => send('notify', data);
+
+	/** 설정 상태 브로드캐스트: event: state, data는 { enabled, playback }. */
+	const broadcastState = (state) => send('state', { enabled: state.enabled, playback: state.playback });
+
+	/** 연결 하나를 받습니다: 응답 헤더 + ready 프레임 + 등록. */
 	const attach = (req, res, ready = {}) => {
+		if (disposed) {
+			try { res.writeHead(503, { 'content-type': 'text/plain', 'cache-control': 'no-cache' }); res.end('sse hub disposed'); } catch { /* 무시 */ }
+			return;
+		}
 		if (connections.size >= maxConnections) {
 			res.writeHead(503, { 'content-type': 'text/plain', 'cache-control': 'no-cache' });
 			res.end('too many sse connections');
 			return;
 		}
-		res.writeHead(200, {
-			'content-type': 'text/event-stream',
-			'cache-control': 'no-cache',
-			connection: 'keep-alive',
-			'x-accel-buffering': 'no'
-		});
 		try {
-			res.write(`event: ready\ndata: ${JSON.stringify(ready)}\n\n`);
+			res.writeHead(200, {
+				'content-type': 'text/event-stream',
+				'cache-control': 'no-cache',
+				connection: 'keep-alive',
+				'x-accel-buffering': 'no'
+			});
+			res.write('event: ready\ndata: ' + JSON.stringify(ready) + '\n\n');
 		} catch {
-			// 连接已死：不登记，close 事件自会到达。
+			return;
 		}
 		if (res.destroyed === true) return;
 		connections.add(res);
-		res.on('close', () => {
-			connections.delete(res);
-			stopHeartbeatIfIdle();
-		});
+		const onGone = () => remove(res);
+		try {
+			res.on('close', onGone);
+			res.on('error', onGone);
+			res.on('drain', () => clearBlocked(res));
+		} catch {
+			remove(res);
+			return;
+		}
 	};
 
-	/** 开始心跳（幂等；无连接时不启动，避免空转）。 */
+	/** 하트비트 시작(멱등). 연결이 없으면 시작하지 않습니다. */
 	const start = () => {
-		if (timer !== null || heartbeatMs <= 0) return;
-		if (connections.size === 0) return;
+		if (disposed || timer !== null || heartbeatMs <= 0 || connections.size === 0) return;
 		timer = setInterval(() => {
-			const frame = `: hb ${Date.now()}\n\n`;
-			for (const res of connections) {
-				try {
-					res.write(frame);
-				} catch {
-					// 同上：断开的连接由 close 清理。
-				}
-			}
+			const frame = ': hb ' + Date.now() + '\n\n';
+			for (const res of [...connections]) writeFrame(res, frame);
 		}, heartbeatMs);
-		if (typeof timer.unref === 'function') timer.unref();
+		timer?.unref?.();
 	};
 
-	/** 停止心跳并关闭全部连接（插件卸载时调用）。 */
+	/** 플러그인 언로드/HMR: 모든 타이머와 연결을 정리합니다. */
 	const dispose = () => {
+		disposed = true;
 		if (timer !== null) {
 			clearInterval(timer);
 			timer = null;
 		}
-		for (const res of connections) {
-			try {
-				res.end();
-			} catch {
-				// 已关闭的连接忽略。
-			}
+		for (const entry of blocked.values()) if (entry.timer !== null) clearTimeout(entry.timer);
+		blocked.clear();
+		for (const res of [...connections]) {
+			try { res.end(); } catch { /* 이미 닫힌 연결 */ }
 		}
 		connections.clear();
 	};
 
 	return {
 		broadcast,
+		broadcastState,
 		attach,
 		start,
 		dispose,
-		/** 当前连接数（诊断/测试用）。 */
 		get connectionCount() {
 			return connections.size;
 		}
